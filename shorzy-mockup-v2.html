@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shorzy — Génération v2 (Mockup minimaliste)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --shorzy-blue:#0053FF;
+    --shorzy-blue-soft:#E8EFFF;
+    --shorzy-blue-glow:rgba(0,83,255,.35);
+  }
+  html,body{font-family:'Geist',sans-serif;background:#F6F7FB;color:#0B1020}
+  .font-display{font-family:'Instrument Serif', serif; font-style: italic; letter-spacing:-.01em}
+  .font-mono{font-family:'Geist Mono', monospace}
+
+  /* ============ LAYOUT ============ */
+  .sidebar{background:#fff;border-right:1px solid #EEF0F5}
+  .nav-item{color:#6B7280;transition:all .2s}
+  .nav-item:hover{color:#0B1020;background:#F3F4F8}
+  .nav-item.active{background:var(--shorzy-blue-soft);color:var(--shorzy-blue);font-weight:500}
+
+  /* ============ CARD QUI SE TRANSFORME ============ */
+  .morph-card{
+    background:#fff;
+    border:1px solid #E5E7EB;
+    border-radius:20px;
+    padding:20px;
+    transition: box-shadow .5s cubic-bezier(.22,.61,.36,1),
+                border-color .5s cubic-bezier(.22,.61,.36,1),
+                padding .5s cubic-bezier(.22,.61,.36,1);
+    position:relative;
+    overflow:hidden;
+  }
+  .morph-card.generating{
+    border-color:rgba(0,83,255,.25);
+    box-shadow:
+      0 0 0 1px rgba(0,83,255,.15),
+      0 10px 40px rgba(0,83,255,.12),
+      0 0 80px rgba(0,83,255,.08);
+    animation: subtleBreath 2.5s ease-in-out infinite;
+  }
+  @keyframes subtleBreath{
+    0%,100%{box-shadow:0 0 0 1px rgba(0,83,255,.15), 0 10px 40px rgba(0,83,255,.12), 0 0 80px rgba(0,83,255,.08)}
+    50%{box-shadow:0 0 0 1px rgba(0,83,255,.25), 0 12px 50px rgba(0,83,255,.2), 0 0 120px rgba(0,83,255,.15)}
+  }
+
+  /* ============ ÉTAT IDLE (form visible) ============ */
+  .state-idle{
+    opacity:1;
+    transform:translateY(0);
+    transition: opacity .35s ease, transform .35s ease;
+    max-height:500px;
+  }
+  .morph-card.generating .state-idle{
+    opacity:0;
+    transform:translateY(-10px);
+    max-height:0;
+    padding:0;
+    margin:0;
+    pointer-events:none;
+    overflow:hidden;
+    transition: opacity .25s ease, transform .25s ease, max-height .4s ease .1s;
+  }
+
+  /* ============ ÉTAT GENERATING ============ */
+  .state-generating{
+    opacity:0;
+    transform:translateY(10px);
+    max-height:0;
+    overflow:hidden;
+    pointer-events:none;
+    transition: opacity .25s ease, transform .25s ease, max-height .4s ease;
+  }
+  .morph-card.generating .state-generating{
+    opacity:1;
+    transform:translateY(0);
+    max-height:600px;
+    pointer-events:auto;
+    transition: opacity .45s ease .25s, transform .45s ease .25s, max-height .5s ease .1s;
+  }
+
+  /* ============ THUMBNAIL avec SCAN ============ */
+  .thumb-wrap{
+    position:relative;
+    border-radius:14px;
+    overflow:hidden;
+    aspect-ratio:16/9;
+    background:#0A0E1C;
+    box-shadow: 0 8px 24px rgba(0,83,255,.15);
+  }
+  .thumb-inner{
+    position:absolute;inset:0;
+    background:linear-gradient(135deg,#1e3a8a 0%,#0053FF 50%,#312e81 100%);
+    display:flex;flex-direction:column;justify-content:flex-end;padding:14px;
+  }
+  .thumb-inner::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg,transparent 40%, rgba(0,0,0,.7) 100%);
+  }
+  .thumb-title{
+    position:relative;color:#fff;font-weight:600;font-size:13px;line-height:1.3;
+  }
+  .thumb-meta{
+    position:relative;color:rgba(255,255,255,.7);font-size:11px;margin-top:4px;display:flex;gap:6px;
+  }
+
+  /* Scan line — halo très subtil, la miniature reste parfaitement lisible */
+  .scan-line{
+    position:absolute;left:-2px;right:-2px;height:30px;
+    background:linear-gradient(180deg,
+      transparent 0%,
+      rgba(0,83,255,.06) 45%,
+      rgba(0,83,255,.14) 50%,
+      rgba(0,83,255,.06) 55%,
+      transparent 100%
+    );
+    top:-30px;
+    pointer-events:none;
+    opacity:0;
+    mix-blend-mode:screen;
+  }
+  .morph-card.generating .scan-line{
+    animation: scanOnce 1.8s cubic-bezier(.4,0,.2,1) .4s 1 forwards;
+  }
+  @keyframes scanOnce{
+    0%{top:-30px;opacity:0}
+    15%{opacity:1}
+    85%{opacity:1}
+    100%{top:100%;opacity:0}
+  }
+
+  /* Fine ligne nette — le seul élément vraiment visible du scan */
+  .scan-trace{
+    position:absolute;left:0;right:0;height:1px;
+    background:rgba(0,83,255,.85);
+    box-shadow: 0 0 6px 1px rgba(0,83,255,.4);
+    top:-1px;opacity:0;
+  }
+  .morph-card.generating .scan-trace{
+    animation: scanTrace 1.8s cubic-bezier(.4,0,.2,1) .4s 1 forwards;
+  }
+  @keyframes scanTrace{
+    0%{top:-1px;opacity:0}
+    15%{opacity:1}
+    100%{top:100%;opacity:0}
+  }
+
+  /* ============ PROGRESS BAR fine et lumineuse ============ */
+  .progress-wrap{
+    margin-top:20px;
+    height:4px;
+    border-radius:999px;
+    background:#EEF0F5;
+    overflow:hidden;
+    position:relative;
+  }
+  .progress-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg, #0053FF 0%, #4D82FF 50%, #0053FF 100%);
+    background-size:200% 100%;
+    box-shadow:0 0 12px var(--shorzy-blue-glow);
+  }
+  .morph-card.generating .progress-fill{
+    width:100%;
+    transition: width 3.2s cubic-bezier(.25,.8,.35,1) .3s;
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer{
+    0%{background-position:0% 0}
+    100%{background-position:200% 0}
+  }
+
+  /* ============ STATUS ============ */
+  .status-row{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:12px;
+    font-family:'Geist Mono',monospace;
+    font-size:12px;
+  }
+  .status-text{color:#6B7280;transition:opacity .3s}
+  .status-text.fading{opacity:0}
+  .status-counter{
+    color:var(--shorzy-blue);
+    font-weight:500;
+  }
+
+  /* ============ BUTTON PRIMARY ============ */
+  .btn-primary{
+    background:var(--shorzy-blue);color:#fff;
+    padding:14px 24px;border-radius:14px;font-weight:600;
+    box-shadow:0 4px 14px rgba(0,83,255,.3);
+    transition:all .2s;position:relative;overflow:hidden;
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,83,255,.45)}
+  .btn-primary:active{transform:translateY(0)}
+
+  /* ============ CASCADE DES SCRIPTS ============ */
+  .script-card{
+    opacity:0;transform:translateY(16px);
+    transition: opacity .5s cubic-bezier(.22,.61,.36,1), transform .5s cubic-bezier(.22,.61,.36,1), border-color .2s, box-shadow .2s;
+  }
+  .script-card.revealed{opacity:1;transform:translateY(0)}
+  .script-card:hover{border-color:var(--shorzy-blue) !important;box-shadow:0 4px 16px rgba(0,83,255,.08)}
+
+  /* ============ DEMO CONTROLS ============ */
+  .demo-bar{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    z-index:100;background:#0B1020;color:#fff;
+    padding:10px 16px;border-radius:999px;
+    display:flex;gap:10px;align-items:center;
+    box-shadow:0 10px 40px rgba(0,0,0,.25);
+    font-size:13px;
+  }
+  .demo-bar button{padding:6px 14px;border-radius:999px;background:var(--shorzy-blue);color:#fff;font-weight:500;transition:all .2s}
+  .demo-bar button:hover{background:#0047E0}
+  .demo-bar .sep{width:1px;height:16px;background:rgba(255,255,255,.2)}
+
+  /* Small pulse on success check */
+  .success-mark{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--shorzy-blue);color:#fff;
+    opacity:0;transform:scale(.5);
+    transition:all .3s cubic-bezier(.22,1.4,.4,1);
+  }
+  .success-mark.show{opacity:1;transform:scale(1)}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ===================== MAIN APP LAYOUT ===================== -->
+<div class="flex min-h-screen">
+
+  <!-- SIDEBAR (reste accessible) -->
+  <aside class="sidebar w-64 flex flex-col p-5 shrink-0">
+    <div class="flex items-center gap-2 mb-10">
+      <div class="w-9 h-9 rounded-lg bg-[#0053FF] flex items-center justify-center text-white font-bold">S</div>
+      <span class="text-xl font-bold">Shorzy</span>
+    </div>
+
+    <nav class="flex flex-col gap-1">
+      <a class="nav-item active flex items-center gap-3 px-3 py-2.5 rounded-lg" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Historique</span>
+      </a>
+      <a class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Facturation</span>
+      </a>
+      <a class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Paramètres</span>
+      </a>
+    </nav>
+
+    <div class="mt-auto flex flex-col gap-2">
+      <button class="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[#0053FF]/30 bg-[#E8EFFF] text-[#0053FF] font-medium text-sm">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Upgrade
+      </button>
+      <a class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm" href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Se déconnecter
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 flex flex-col">
+    <!-- Top bar -->
+    <div class="flex items-center justify-between px-10 py-6">
+      <div>
+        <h1 class="text-2xl font-bold">Bonjour, Atakan</h1>
+        <p class="text-gray-500 text-sm mt-0.5">Prêt à créer du contenu viral ?</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#0053FF]/20 bg-white">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#0053FF"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span class="font-semibold text-sm"><span id="credits">149</span> <span class="text-gray-500 font-normal">crédits</span></span>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-[#0053FF] flex items-center justify-center text-white font-semibold">A</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="flex-1 px-10 pb-20">
+      <div class="max-w-2xl mx-auto">
+        <!-- Plan badge -->
+        <div class="flex justify-center mb-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8EFFF] text-[#0053FF] text-xs font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0053FF]"></span>
+            Plan Pro
+          </span>
+        </div>
+
+        <h2 class="text-4xl font-bold text-center mb-2">Génère tes <span class="font-display text-[#0053FF]">scripts</span></h2>
+        <p class="text-center text-gray-500 mb-8">Colle un lien YouTube et reçois 10 scripts optimisés pour TikTok et Instagram Reels.</p>
+
+        <!-- ==================================================== -->
+        <!-- CARD QUI SE TRANSFORME — morphing au clic sur Générer -->
+        <!-- ==================================================== -->
+        <div class="morph-card" id="morphCard">
+
+          <!-- ============ ÉTAT IDLE (form) ============ -->
+          <div class="state-idle">
+            <div class="relative mb-3">
+              <svg class="absolute left-4 top-1/2 -translate-y-1/2" width="18" height="18" viewBox="0 0 24 24" fill="#FF0000"><path d="M23 12s0-4-.5-6c-.3-1.1-1.2-2-2.3-2.3C18 3 12 3 12 3s-6 0-8.2.7C2.7 4 1.8 4.9 1.5 6 1 8 1 12 1 12s0 4 .5 6c.3 1.1 1.2 2 2.3 2.3C6 21 12 21 12 21s6 0 8.2-.7c1.1-.3 2-1.2 2.3-2.3.5-2 .5-6 .5-6z"/><polygon fill="#fff" points="10 15 15 12 10 9 10 15"/></svg>
+              <input id="urlInput" type="text" placeholder="https://youtube.com/watch?v=..." value="https://youtube.com/watch?v=dQw4w9WgXcQ" class="w-full pl-12 pr-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-[#0053FF] focus:outline-none transition"/>
+            </div>
+
+            <div class="flex gap-2 mb-4">
+              <input type="text" placeholder="Type de script souhaité (optionnel)" class="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-[#0053FF] focus:outline-none transition"/>
+              <button class="w-12 h-12 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center hover:border-[#0053FF] hover:text-[#0053FF] transition">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21h6M12 3a7 7 0 0 0-4 12c1 1 1 2 1 3h6c0-1 0-2 1-3a7 7 0 0 0-4-12z"/></svg>
+              </button>
+            </div>
+
+            <button id="generateBtn" class="btn-primary w-full flex items-center justify-center gap-2">
+              <span>Générer mes scripts</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </button>
+
+            <p class="text-center text-xs text-gray-400 mt-3">1 crédit consommé par génération · 10 scripts produits à chaque fois</p>
+          </div>
+
+          <!-- ============ ÉTAT GENERATING ============ -->
+          <div class="state-generating">
+            <!-- Header minimal -->
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#0053FF]" style="box-shadow:0 0 8px #0053FF"></div>
+                <span class="text-[#6B7280] text-[11px] font-mono uppercase tracking-wider">Analyse en cours</span>
+              </div>
+              <span class="success-mark" id="successMark">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+
+            <!-- Thumbnail + scan -->
+            <div class="thumb-wrap">
+              <div class="thumb-inner">
+                <div class="thumb-title">HOW Teenagers Can Make $1 Million (7 Money Tips)</div>
+                <div class="thumb-meta">
+                  <span>@MoneyGuru</span><span>•</span><span>12:34</span>
+                </div>
+              </div>
+              <div class="scan-line"></div>
+              <div class="scan-trace"></div>
+            </div>
+
+            <!-- Progress bar fine -->
+            <div class="progress-wrap">
+              <div class="progress-fill"></div>
+            </div>
+
+            <!-- Status + compteur -->
+            <div class="status-row">
+              <span class="status-text" id="statusText">Extraction du transcript…</span>
+              <span class="status-counter" id="statusCounter">00 / 10</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ===================== RESULTS SECTION ===================== -->
+        <div id="resultsSection" class="mt-10" style="display:none">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#0053FF] animate-pulse"></div>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-gray-500">Fresh generation</span>
+              </div>
+              <h3 class="text-xl font-bold">Tes <span class="font-display italic">10 scripts</span> viraux</h3>
+            </div>
+            <button class="text-sm text-[#0053FF] font-medium hover:underline">Tout copier</button>
+          </div>
+
+          <!-- Scripts cascade -->
+          <div id="scriptsList" class="flex flex-col gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== DEMO CONTROLS ===================== -->
+<div class="demo-bar">
+  <span class="text-white/60 text-xs font-mono">MOCKUP DEMO</span>
+  <div class="sep"></div>
+  <button onclick="playAnimation()">▶ Rejouer l'animation</button>
+  <button onclick="resetDemo()" style="background:#333">↺ Reset</button>
+</div>
+
+<script>
+  const scripts = [
+    { n:'01', hook:"POV : tu as 16 ans et tu viens de découvrir comment les riches pensent vraiment…", style:"Hook polarisant · 7s" },
+    { n:'02', hook:"Personne ne te dira ça à l'école, mais voici les 7 règles d'argent des millionnaires.", style:"Listicle · 9s" },
+    { n:'03', hook:"J'ai appliqué UNE seule de ces 7 règles pendant 30 jours, résultat 🤯", style:"Transformation · 8s" },
+    { n:'04', hook:"Si j'avais connu ça à 15 ans, j'aurais déjà mes 6 chiffres en banque.", style:"Regret · 6s" },
+    { n:'05', hook:"La règle n°4 m'a fait économiser 800€ en 2 semaines, et c'est gratuit.", style:"Proof · 10s" },
+    { n:'06', hook:"Stop de bosser 8h/jour. Voici ce que les teenagers riches font à la place.", style:"Contrarian · 8s" },
+    { n:'07', hook:"Ton prof ne te le dira jamais : 90% des millionnaires ont commencé comme ça.", style:"Anti-system · 7s" },
+    { n:'08', hook:"Challenge : gagne ton premier 1000€ avant 18 ans avec cette méthode.", style:"Challenge · 9s" },
+    { n:'09', hook:"Les 3 erreurs d'argent que font TOUS les ados (et comment les éviter).", style:"Error list · 8s" },
+    { n:'10', hook:"J'ai demandé à 100 millionnaires leur conseil n°1 pour un ado, voici la réponse.", style:"Interview · 11s" },
+  ];
+
+  const statusMessages = [
+    "Extraction du transcript…",
+    "Analyse du hook viral…",
+    "Génération des scripts…",
+  ];
+
+  // ========== Fade status text ==========
+  async function fadeStatus(el, newText){
+    el.classList.add('fading');
+    await new Promise(r=>setTimeout(r, 300));
+    el.textContent = newText;
+    el.classList.remove('fading');
+    await new Promise(r=>setTimeout(r, 300));
+  }
+
+  // ========== Counter animation ==========
+  function animateCounter(el, from, to, duration=3000){
+    const start = performance.now();
+    function tick(now){
+      const t = Math.min(1, (now-start)/duration);
+      const eased = 1 - Math.pow(1-t, 3);
+      const val = Math.round(from + (to-from)*eased);
+      el.textContent = String(val).padStart(2,'0') + ' / 10';
+      if(t<1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ========== Reveal scripts cascade ==========
+  function revealScripts(){
+    const list = document.getElementById('scriptsList');
+    list.innerHTML = '';
+    scripts.forEach((s,i)=>{
+      const card = document.createElement('div');
+      card.className = 'script-card bg-white border border-gray-200 rounded-xl p-4 flex gap-3 items-start';
+      card.innerHTML = `
+        <div class="w-10 h-10 rounded-lg bg-[#E8EFFF] text-[#0053FF] font-mono font-bold flex items-center justify-center shrink-0">${s.n}</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm text-gray-900 leading-snug">${s.hook}</div>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-[11px] text-gray-600 font-medium">${s.style}</span>
+            <button class="text-[11px] text-[#0053FF] hover:underline font-medium">Copier</button>
+            <button class="text-[11px] text-gray-500 hover:text-gray-900 font-medium">Exporter</button>
+          </div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" class="mt-1 shrink-0"><polyline points="9 18 15 12 9 6"/></svg>
+      `;
+      list.appendChild(card);
+      setTimeout(()=>card.classList.add('revealed'), i*80);
+    });
+  }
+
+  // ========== Main animation ==========
+  async function playAnimation(){
+    const card = document.getElementById('morphCard');
+    const mark = document.getElementById('successMark');
+    document.getElementById('resultsSection').style.display = 'none';
+    mark.classList.remove('show');
+
+    // 1. Morph : card passe en mode generating (form fade out, generating fade in)
+    card.classList.add('generating');
+
+    // 2. Status + counter (le scan se joue automatiquement via CSS)
+    const statusText = document.getElementById('statusText');
+    const statusCounter = document.getElementById('statusCounter');
+    statusText.textContent = statusMessages[0];
+    statusCounter.textContent = '00 / 10';
+
+    // démarrage counter en parallèle
+    await new Promise(r=>setTimeout(r, 400));
+    animateCounter(statusCounter, 0, 10, 3000);
+
+    // status messages en fade
+    await new Promise(r=>setTimeout(r, 800));
+    await fadeStatus(statusText, statusMessages[1]);
+    await new Promise(r=>setTimeout(r, 900));
+    await fadeStatus(statusText, statusMessages[2]);
+    await new Promise(r=>setTimeout(r, 700));
+
+    // 3. Success
+    mark.classList.add('show');
+    await fadeStatus(statusText, "Scripts prêts");
+    await new Promise(r=>setTimeout(r, 500));
+
+    // 4. Morph back + reveal scripts
+    card.classList.remove('generating');
+    document.getElementById('resultsSection').style.display = 'block';
+    setTimeout(revealScripts, 200);
+    setTimeout(()=>{
+      document.getElementById('resultsSection').scrollIntoView({behavior:'smooth', block:'start'});
+    }, 500);
+  }
+
+  function resetDemo(){
+    document.getElementById('morphCard').classList.remove('generating');
+    document.getElementById('resultsSection').style.display = 'none';
+    document.getElementById('successMark').classList.remove('show');
+    document.getElementById('statusText').textContent = 'Extraction du transcript…';
+    document.getElementById('statusCounter').textContent = '00 / 10';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.getElementById('generateBtn').addEventListener('click', playAnimation);
+</script>
+</body>
+</html>
