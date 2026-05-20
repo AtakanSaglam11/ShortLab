@@ -243,12 +243,7 @@
     "strengths": "Points forts",
     "weaknesses": "Points à surveiller",
     "generateNow": "Générer mes scripts maintenant",
-    "analyzeTimeoutToast": "Analyse non disponible, génération directe en cours.",
-    "rateLimitError": "Trop de demandes en cours, réessaie dans 30 secondes",
-    "transcriptUnavailableError": "Impossible de récupérer le contenu de cette vidéo, essaie avec une autre vidéo YouTube",
-    "generationError": "La génération n'a pas pu être traitée, réessaie dans quelques instants",
-    "retryBtn": "Réessayer",
-    "unknownError": "Une erreur est survenue, réessaie ou contacte le support si le problème persiste"
+    "analyzeTimeoutToast": "Analyse non disponible, génération directe en cours."
   },
   "trialResult": {
     "title": "Nous avons bien récupéré ta vidéo et généré ton script.",

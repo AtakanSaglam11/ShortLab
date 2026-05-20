@@ -4,14 +4,15 @@ import SettingsForm from "@/components/dashboard/SettingsForm";
 
 export const metadata: Metadata = {
   title: "Paramètres",
-  description: "Gérez les paramètres de votre compte ShortLab.",
+  description: "Gérez les paramètres de votre compte Shorzy.",
 };
 
 async function getUserData() {
   const supabase = await createClient();
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
 
   if (!user) return null;
 
@@ -35,10 +36,10 @@ export default async function SettingsPage() {
   if (!userData) {
     return (
       <div className="flex flex-col">
-        <header className="border-b border-white/10 px-4 py-4 sm:px-6">
-          <h1 className="text-lg font-bold text-white">Paramètres</h1>
+        <header className="border-b border-gray-100 bg-white px-4 py-4 sm:px-6">
+          <h1 className="text-lg font-bold text-gray-900">Paramètres</h1>
         </header>
-        <div className="flex flex-1 items-center justify-center py-20 text-gray-500">
+        <div className="flex flex-1 items-center justify-center py-20 text-gray-400">
           Impossible de charger les données du compte.
         </div>
       </div>
@@ -47,8 +48,8 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="border-b border-white/10 px-4 py-4 sm:px-6">
-        <h1 className="text-lg font-bold text-white">Paramètres</h1>
+      <header className="border-b border-gray-100 bg-white px-4 py-4 sm:px-6">
+        <h1 className="text-lg font-bold text-gray-900">Paramètres</h1>
         <p className="text-sm text-gray-500">Gérez votre compte et vos préférences.</p>
       </header>
 

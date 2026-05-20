@@ -43,7 +43,7 @@ next-env.d.ts
 # Claude Code
 .claude/
 
-# Fichiers de développement / brouillons
-proxy.ts
-system-prompt.md
-PLAN.md
+
+# Sauvegarde temporaire du code Shorzy récupéré depuis Vercel
+recovered-shorzy/
+recover-shorzy.mjs

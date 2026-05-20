@@ -1,45 +1,49 @@
-import Link from "next/link";
+"use client";
+
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function Navbar() {
+  const t = useTranslations("nav");
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06] bg-[#0a0a0f]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-blue-600">
-            <svg className="h-3.5 w-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-            </svg>
-          </div>
-          <span className="text-[15px] font-semibold text-white">ShortLab</span>
+        <Link href="/" className="flex items-center gap-1.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="Shorzy" className="h-7 w-auto" />
+          <span className="text-[15px] font-bold text-gray-900">Shorzy</span>
         </Link>
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-6 md:flex">
-          <Link href="#how-it-works" className="text-sm text-gray-400 transition-colors hover:text-white">
-            Comment ça marche
-          </Link>
-          <Link href="#pricing" className="text-sm text-gray-400 transition-colors hover:text-white">
-            Tarifs
-          </Link>
-          <Link href="#faq" className="text-sm text-gray-400 transition-colors hover:text-white">
-            FAQ
-          </Link>
+          <a href="#how-it-works" className="text-sm text-gray-500 transition-colors hover:text-gray-900">
+            {t("howItWorks")}
+          </a>
+          <a href="#pricing" className="text-sm text-gray-500 transition-colors hover:text-gray-900">
+            {t("pricing")}
+          </a>
+          <a href="#faq" className="text-sm text-gray-500 transition-colors hover:text-gray-900">
+            {t("faq")}
+          </a>
         </nav>
 
         {/* CTA */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          <LanguageSwitcher />
           <Link
             href="/auth/login"
-            className="hidden text-sm text-gray-400 transition-colors hover:text-white md:block"
+            className="hidden text-sm font-medium text-gray-500 transition-colors hover:text-gray-900 md:block"
           >
-            Se connecter
+            {t("login")}
           </Link>
           <Link
             href="/auth/login"
-            className="rounded-lg bg-white px-3.5 py-1.5 text-sm font-semibold text-gray-900 transition-all hover:bg-gray-100 active:scale-95"
+            className="rounded-lg bg-[#0053FF] px-4 py-1.5 text-sm font-semibold text-white transition-all hover:bg-blue-700 active:scale-95"
           >
-            Commencer
+            {t("cta")}
           </Link>
         </div>
       </div>

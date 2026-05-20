@@ -31,6 +31,67 @@ export async function POST(request: Request) {
     );
   }
 
+  if (event.type === "invoice.payment_succeeded") {
+    const invoice = event.data.object;
+
+    // billing_reason === "subscription_cycle" = renouvellement mensuel
+    // "subscription_create" = premier paiement, déjà géré par checkout.session.completed
+    if (invoice.billing_reason !== "subscription_cycle") {
+      return NextResponse.json({ received: true });
+    }
+
+    // Stripe v22 : le subscription ID est dans parent.subscription_details.subscription
+    const subRef = invoice.parent?.subscription_details?.subscription ?? null;
+    const subscriptionId = typeof subRef === "string" ? subRef : subRef?.id ?? null;
+
+    if (!subscriptionId) {
+      return NextResponse.json({ received: true });
+    }
+
+    // Retrouver l'utilisateur via son subscription ID
+    const { data: userData } = await supabaseAdmin
+      .from("users")
+      .select("id, plan")
+      .eq("stripe_subscription_id", subscriptionId)
+      .single();
+
+    if (!userData) {
+      return NextResponse.json({ received: true });
+    }
+
+    const planKey = userData.plan as PlanKey;
+    if (!(planKey in PLANS) || PLANS[planKey].mode !== "subscription") {
+      return NextResponse.json({ received: true });
+    }
+
+    const renewedCredits = PLANS[planKey].credits;
+
+    await supabaseAdmin
+      .from("users")
+      .update({ credits: renewedCredits })
+      .eq("id", userData.id);
+
+    await supabaseAdmin.from("credit_transactions").insert({
+      user_id: userData.id,
+      amount: renewedCredits,
+      type: "subscription",
+      description: `Renouvellement ${PLANS[planKey].name}`,
+      reference: invoice.id,
+    });
+
+    return NextResponse.json({ received: true });
+  }
+
+  if (event.type === "customer.subscription.deleted") {
+    const subscription = event.data.object;
+    await supabaseAdmin
+      .from("users")
+      .update({ plan: "free", credits: 0, stripe_subscription_id: null })
+      .eq("stripe_subscription_id", subscription.id);
+
+    return NextResponse.json({ received: true });
+  }
+
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     const userId = session.metadata?.user_id;

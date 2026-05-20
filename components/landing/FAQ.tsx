@@ -1,53 +1,44 @@
 "use client";
 
 import { useState } from "react";
-
-const faqs = [
-  {
-    q: "Mes vidéos YouTube doivent-elles avoir des sous-titres ?",
-    a: "Oui, ShortLab extrait automatiquement le transcript de la vidéo. La grande majorité des vidéos populaires sur YouTube ont des sous-titres générés automatiquement. Si une vidéo n'en a pas, ShortLab l'indiquera clairement avec un message d'erreur.",
-  },
-  {
-    q: "Combien de scripts sont générés par vidéo ?",
-    a: "Cela dépend de votre plan : 3 scripts avec le plan Free, 5 avec Starter, et 10 avec Pro. Chaque script est unique et utilise un angle différent — erreur courante, statistique choc, storytelling, contrarian — pour maximiser vos chances de viralité.",
-  },
-  {
-    q: "Puis-je annuler mon abonnement à tout moment ?",
-    a: "Oui, sans engagement. Vous pouvez annuler en un clic depuis votre espace de facturation. Vous conservez l'accès à votre plan jusqu'à la fin de la période déjà payée. Aucune question posée.",
-  },
-  {
-    q: "Dans quelles langues les scripts sont-ils générés ?",
-    a: "ShortLab supporte toutes les langues. Les scripts sont générés dans la langue de votre choix — même si la vidéo source est dans une autre langue. Idéal pour adapter du contenu anglophone à une audience francophone, ou l'inverse.",
-  },
-];
+import { useTranslations } from "next-intl";
 
 export default function FAQ() {
+  const t = useTranslations("faq");
   const [open, setOpen] = useState<number | null>(null);
 
+  const faqs = [
+    { q: t("q0"), a: t("a0") },
+    { q: t("q1"), a: t("a1") },
+    { q: t("q2"), a: t("a2") },
+    { q: t("q3"), a: t("a3") },
+  ];
+
   return (
-    <section id="faq" className="relative px-4 py-16 sm:px-6 sm:py-20 md:py-24">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    <section id="faq" className="relative bg-gray-50 px-4 py-16 sm:px-6 sm:py-20 md:py-24">
+      <div className="absolute inset-x-0 top-0 h-px bg-gray-100" />
+      <div className="absolute inset-x-0 bottom-0 h-px bg-gray-100" />
 
       <div className="mx-auto max-w-2xl">
         {/* Header */}
         <div className="mb-10 text-center" data-animate>
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-violet-400">FAQ</p>
-          <h2 className="text-3xl font-bold text-white sm:text-4xl">Questions fréquentes</h2>
+          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#0053FF]">{t("badge")}</p>
+          <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">{t("title")}</h2>
         </div>
 
         {/* Accordion */}
-        <div className="divide-y divide-white/[0.06]" data-animate>
+        <div className="divide-y divide-gray-200" data-animate>
           {faqs.map((faq, i) => (
             <div key={i} className="py-1">
               <button
                 onClick={() => setOpen(open === i ? null : i)}
                 className="flex w-full items-start justify-between gap-4 py-4 text-left"
               >
-                <span className={`text-sm font-medium transition-colors sm:text-base ${open === i ? "text-white" : "text-gray-300"}`}>
+                <span className={`text-sm font-medium transition-colors sm:text-base ${open === i ? "text-gray-900" : "text-gray-700"}`}>
                   {faq.q}
                 </span>
                 <svg
-                  className={`mt-0.5 h-4 w-4 flex-shrink-0 text-gray-500 transition-transform duration-200 ${open === i ? "rotate-180" : ""}`}
+                  className={`mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400 transition-transform duration-200 ${open === i ? "rotate-180 text-[#0053FF]" : ""}`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -56,7 +47,7 @@ export default function FAQ() {
                 </svg>
               </button>
               {open === i && (
-                <p className="pb-4 text-sm leading-relaxed text-gray-400">{faq.a}</p>
+                <p className="pb-4 text-sm leading-relaxed text-gray-500">{faq.a}</p>
               )}
             </div>
           ))}

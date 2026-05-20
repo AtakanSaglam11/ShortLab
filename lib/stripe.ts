@@ -6,20 +6,14 @@ export const PLANS = {
   starter: {
     name: "Starter",
     priceId: process.env.STRIPE_PRICE_STARTER!,
-    credits: 40,
+    credits: 15,
     mode: "subscription" as const,
   },
   pro: {
     name: "Pro",
     priceId: process.env.STRIPE_PRICE_PRO!,
-    credits: 150,
+    credits: 50,
     mode: "subscription" as const,
-  },
-  pack: {
-    name: "Pack Crédits",
-    priceId: process.env.STRIPE_PRICE_PACK_15!,
-    credits: 15,
-    mode: "payment" as const,
   },
 } as const;
 

@@ -1,72 +1,11 @@
-import Link from "next/link";
+"use client";
 
-const plans = [
-  {
-    name: "Free",
-    price: "0€",
-    period: null,
-    description: "Pour découvrir ShortLab",
-    credits: "3 crédits offerts",
-    creditsNote: "à l'inscription, non renouvelés",
-    badge: null,
-    features: [
-      "3 générations incluses",
-      "3 scripts par génération",
-      "Historique 7 jours",
-      "Toutes les langues",
-    ],
-    excluded: ["Crédits mensuels renouvelés", "Accès prioritaire"],
-    cta: "Commencer gratuitement",
-    href: "/auth/login",
-    highlight: false,
-  },
-  {
-    name: "Starter",
-    price: "19€",
-    period: "/mois",
-    description: "Pour les créateurs réguliers",
-    credits: "40 crédits / mois",
-    creditsNote: "renouvelés chaque mois",
-    badge: null,
-    features: [
-      "40 générations par mois",
-      "5 scripts par génération",
-      "Historique illimité",
-      "Toutes les langues",
-      "Ton personnalisable",
-    ],
-    excluded: ["Accès prioritaire"],
-    cta: "Choisir Starter",
-    href: "/api/stripe/checkout?plan=starter",
-    highlight: false,
-  },
-  {
-    name: "Pro",
-    price: "49€",
-    period: "/mois",
-    description: "Pour les agences et power users",
-    credits: "150 crédits / mois",
-    creditsNote: "renouvelés chaque mois",
-    badge: "Populaire",
-    features: [
-      "150 générations par mois",
-      "10 scripts par génération",
-      "Historique illimité",
-      "Toutes les langues",
-      "Ton personnalisable",
-      "Accès API prioritaire",
-      "Support dédié",
-    ],
-    excluded: [],
-    cta: "Choisir Pro",
-    href: "/api/stripe/checkout?plan=pro",
-    highlight: true,
-  },
-];
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 function CheckIcon() {
   return (
-    <svg className="h-4 w-4 flex-shrink-0 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="h-4 w-4 flex-shrink-0 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
     </svg>
   );
@@ -74,52 +13,99 @@ function CheckIcon() {
 
 function XIcon() {
   return (
-    <svg className="h-4 w-4 flex-shrink-0 text-white/10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="h-4 w-4 flex-shrink-0 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
     </svg>
   );
 }
 
 export default function Pricing() {
-  return (
-    <section id="pricing" className="relative px-4 py-16 sm:px-6 sm:py-20 md:py-24">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+  const t = useTranslations("pricing");
 
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute bottom-0 left-1/2 h-[350px] w-[600px] -translate-x-1/2 rounded-full bg-blue-600/8 blur-[120px]" />
-      </div>
+  const plans = [
+    {
+      name: t("starterName"),
+      price: t("starterPrice"),
+      period: t("starterPeriod"),
+      description: t("starterDesc"),
+      credits: t("starterCredits"),
+      creditsNote: t("starterCreditsNote"),
+      badge: null,
+      features: [
+        t("starterFeature0"),
+        t("starterFeature1"),
+        t("starterFeature2"),
+        t("starterFeature3"),
+        t("starterFeature4"),
+      ],
+      excluded: [t("starterExcluded0")],
+      cta: t("starterCta"),
+      href: "/api/stripe/checkout?plan=starter",
+      highlight: false,
+    },
+    {
+      name: t("proName"),
+      price: t("proPrice"),
+      period: t("proPeriod"),
+      description: t("proDesc"),
+      credits: t("proCredits"),
+      creditsNote: t("proCreditsNote"),
+      badge: t("proBadge"),
+      features: [
+        t("proFeature0"),
+        t("proFeature1"),
+        t("proFeature2"),
+        t("proFeature3"),
+        t("proFeature4"),
+        t("proFeature5"),
+        t("proFeature6"),
+      ],
+      excluded: [],
+      cta: t("proCta"),
+      href: "/api/stripe/checkout?plan=pro",
+      highlight: true,
+    },
+  ];
+
+  return (
+    <section id="pricing" className="relative overflow-hidden bg-white px-4 py-16 sm:px-6 sm:py-20 md:py-24">
+      <div className="absolute inset-x-0 top-0 h-px bg-gray-100" />
 
       <div className="mx-auto max-w-5xl">
         {/* Header */}
         <div className="mb-12 text-center" data-animate>
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-violet-400">Tarifs</p>
-          <h2 className="mb-3 text-3xl font-bold text-white sm:text-4xl">
-            Un plan pour{" "}
-            <span className="bg-gradient-to-r from-violet-400 to-blue-400 bg-clip-text text-transparent">
-              chaque créateur
-            </span>
+          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#0053FF]">{t("badge")}</p>
+          <h2 className="mb-3 text-3xl font-bold text-gray-900 sm:text-4xl">
+            {t("title")}{" "}
+            <span className="text-[#0053FF]">{t("titleHighlight")}</span>
           </h2>
           <p className="text-sm text-gray-500 sm:text-base">
-            Sans engagement. Changez ou annulez à tout moment.
+            {t("subtitle")}
           </p>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-4 py-1.5 text-sm font-medium text-green-700">
+            <svg className="h-4 w-4 flex-shrink-0 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+            </svg>
+            {t("freeTrial")}
+          </div>
         </div>
 
         {/* Plans */}
-        <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
+        <div className="grid gap-4 sm:gap-5 sm:grid-cols-2 max-w-2xl mx-auto w-full">
           {plans.map((plan, i) => (
             <div
               key={plan.name}
-              className={`relative flex flex-col rounded-2xl border p-6 transition-colors ${
+              className={`relative flex flex-col rounded-2xl border p-6 transition-all ${
                 plan.highlight
-                  ? "border-violet-500/50 bg-gradient-to-b from-violet-600/15 to-transparent"
-                  : "border-white/10 bg-white/[0.03] hover:border-white/20"
+                  ? "border-[#0053FF] bg-[#0053FF] text-white shadow-xl shadow-blue-500/20"
+                  : "border-gray-200 bg-white shadow-sm hover:border-blue-200 hover:shadow-md"
               }`}
               data-animate
               style={{ transitionDelay: `${i * 80}ms` }}
             >
               {plan.badge && (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                  <span className="rounded-full bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-1 text-xs font-bold text-white">
+                  <span className="rounded-full bg-gray-900 px-4 py-1 text-xs font-bold text-white">
                     {plan.badge}
                   </span>
                 </div>
@@ -127,28 +113,34 @@ export default function Pricing() {
 
               {/* Plan info */}
               <div className="mb-5">
-                <h3 className="mb-0.5 text-base font-bold text-white">{plan.name}</h3>
-                <p className="text-xs text-gray-500">{plan.description}</p>
+                <h3 className={`mb-0.5 text-base font-bold ${plan.highlight ? "text-white" : "text-gray-900"}`}>{plan.name}</h3>
+                <p className={`text-xs ${plan.highlight ? "text-blue-200" : "text-gray-500"}`}>{plan.description}</p>
                 <div className="mt-3 flex items-end gap-1">
-                  <span className="text-3xl font-bold text-white">{plan.price}</span>
-                  {plan.period && <span className="mb-0.5 text-sm text-gray-500">{plan.period}</span>}
+                  <span className={`text-3xl font-bold ${plan.highlight ? "text-white" : "text-gray-900"}`}>{plan.price}</span>
+                  {plan.period && <span className={`mb-0.5 text-sm ${plan.highlight ? "text-blue-200" : "text-gray-500"}`}>{plan.period}</span>}
                 </div>
-                <div className="mt-3 rounded-xl border border-violet-500/20 bg-violet-500/8 px-3 py-2">
-                  <p className="text-xs font-semibold text-violet-300">{plan.credits}</p>
-                  <p className="text-xs text-gray-600">{plan.creditsNote}</p>
+                <div className={`mt-3 rounded-xl px-3 py-2 ${plan.highlight ? "bg-blue-600/40" : "border border-blue-100 bg-blue-50"}`}>
+                  <p className={`text-xs font-semibold ${plan.highlight ? "text-white" : "text-blue-700"}`}>{plan.credits}</p>
+                  <p className={`text-xs ${plan.highlight ? "text-blue-200" : "text-blue-500"}`}>{plan.creditsNote}</p>
                 </div>
               </div>
 
               {/* Features */}
               <ul className="mb-6 flex flex-1 flex-col gap-2.5">
                 {plan.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2.5 text-sm text-gray-300">
-                    <CheckIcon />
+                  <li key={f} className={`flex items-center gap-2.5 text-sm ${plan.highlight ? "text-blue-100" : "text-gray-700"}`}>
+                    {plan.highlight ? (
+                      <svg className="h-4 w-4 flex-shrink-0 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                      </svg>
+                    ) : (
+                      <CheckIcon />
+                    )}
                     {f}
                   </li>
                 ))}
                 {plan.excluded.map((f) => (
-                  <li key={f} className="flex items-center gap-2.5 text-sm text-gray-600">
+                  <li key={f} className={`flex items-center gap-2.5 text-sm ${plan.highlight ? "text-blue-300/50" : "text-gray-400"}`}>
                     <XIcon />
                     {f}
                   </li>
@@ -160,8 +152,8 @@ export default function Pricing() {
                 href={plan.href}
                 className={`block w-full rounded-xl py-3 text-center text-sm font-semibold transition-all active:scale-[0.98] ${
                   plan.highlight
-                    ? "bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-[1.02]"
-                    : "border border-white/15 bg-white/5 text-white hover:bg-white/10"
+                    ? "bg-white text-[#0053FF] hover:bg-blue-50"
+                    : "bg-[#0053FF] text-white hover:bg-blue-700"
                 }`}
               >
                 {plan.cta}
@@ -170,38 +162,7 @@ export default function Pricing() {
           ))}
         </div>
 
-        {/* Credit pack */}
-        <div
-          className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6"
-          data-animate
-        >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600/25 to-blue-600/25 text-violet-300">
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-bold text-white">Pack Crédits</h3>
-                  <span className="rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-0.5 text-xs font-semibold text-blue-300">
-                    15 crédits · 9€
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-gray-500">
-                  Recharge ponctuelle, sans abonnement, sans expiration.
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/api/stripe/checkout?plan=pack"
-              className="flex-shrink-0 rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-center text-sm font-semibold text-white transition-all hover:bg-white/10 active:scale-[0.98]"
-            >
-              Acheter — 9€
-            </Link>
-          </div>
-        </div>
+
       </div>
     </section>
   );

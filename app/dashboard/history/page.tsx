@@ -12,14 +12,15 @@ export const metadata: Metadata = {
 async function getAllGenerations() {
   const supabase = await createClient();
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
 
   if (!user) return [];
 
   const { data: generations } = await supabase
     .from("generations")
-    .select("id, youtube_url, youtube_title, created_at, scripts")
+    .select("id, youtube_url, youtube_title, created_at, scripts, niche, niche_description, shorts_potential_score, strengths, weaknesses, summary")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -43,8 +44,8 @@ export default async function HistoryPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="border-b border-white/10 px-4 py-4 sm:px-6">
-        <h1 className="text-lg font-bold text-white">Historique</h1>
+      <header className="border-b border-gray-100 bg-white px-4 py-4 sm:px-6">
+        <h1 className="text-lg font-bold text-gray-900">Historique</h1>
         <p className="text-sm text-gray-500">
           {generations.length > 0
             ? `${generations.length} génération${generations.length > 1 ? "s" : ""} au total`

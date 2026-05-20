@@ -243,12 +243,7 @@
     "strengths": "Strengths",
     "weaknesses": "Watch out for",
     "generateNow": "Generate my scripts now",
-    "analyzeTimeoutToast": "Analysis unavailable, generating scripts directly.",
-    "rateLimitError": "Too many requests in progress, please try again in 30 seconds",
-    "transcriptUnavailableError": "Unable to retrieve this video's content, try with another YouTube video",
-    "generationError": "Generation could not be processed, please try again in a moment",
-    "retryBtn": "Try again",
-    "unknownError": "An error occurred, please retry or contact support if the problem persists"
+    "analyzeTimeoutToast": "Analysis unavailable, generating scripts directly."
   },
   "trialResult": {
     "title": "We've successfully retrieved your video and generated your script.",

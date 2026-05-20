@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0f;
-  --foreground: #f0f0ff;
+  --background: #ffffff;
+  --foreground: #111827;
 }
 
 @theme inline {
@@ -10,6 +10,11 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
@@ -31,4 +36,31 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-animate] { opacity: 1 !important; transform: none !important; }
+}
+
+/* Hero infinite scroll — pure CSS, no JS */
+@keyframes heroScrollDown {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+@keyframes heroScrollUp {
+  0%   { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+.hero-scroll-down {
+  animation: heroScrollDown 30s linear infinite;
+}
+.hero-scroll-up {
+  animation: heroScrollUp 30s linear infinite;
+}
+@keyframes heroScrollLeft {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.hero-scroll-left {
+  animation: heroScrollLeft 20s linear infinite;
+}
+@keyframes hintPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 20px rgba(0, 83, 255, 0.3); }
+  50%       { transform: scale(1.02); box-shadow: 0 6px 28px rgba(0, 83, 255, 0.5); }
 }
