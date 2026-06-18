@@ -40,8 +40,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Claude Code
-.claude/
+# Claude Code (on ignore tout sauf les skills du projet, qu'on versionne)
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/call-value-extractor/
 
 
 # Sauvegarde temporaire du code Shorzy récupéré depuis Vercel

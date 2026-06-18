@@ -1,0 +1,93 @@
+{
+  "title": "Distillation — Appel coaching contenu",
+  "context": "Call avec [Coach] — 2026-06-12 — durée ~1h40 — focus contenu YouTube principal + seconde channel",
+  "themes": [
+    "Stratégie de contenu & seconde channel",
+    "Vidéos niche",
+    "Packaging (titre + thumbnail)",
+    "Hooks",
+    "Écriture & structure de script",
+    "Process de production étape par étape",
+    "Erreurs à éviter"
+  ],
+  "sections": [
+    {
+      "title": "Stratégie de contenu & seconde channel",
+      "intro": "Pourquoi lancer une seconde channel et comment la positionner par rapport à la principale.",
+      "items": [
+        {
+          "type": "bullet",
+          "text": "La seconde channel sert à tester des formats plus risqués sans diluer la marque de la principale.",
+          "timecode": "00:08:14"
+        },
+        {
+          "type": "bullet",
+          "text": "Règle de répartition de l'effort proposée pendant l'appel :",
+          "children": [
+            "80% du temps sur les vidéos qui ont déjà prouvé qu'elles performent (formats validés).",
+            "20% sur l'expérimentation pure (nouveaux angles, nouvelles niches)."
+          ]
+        },
+        {
+          "type": "verbatim",
+          "text": "Don't build a second channel to escape the first one — build it to feed the first one with what you learn.",
+          "speaker": "Coach",
+          "timecode": "00:11:02"
+        }
+      ]
+    },
+    {
+      "title": "Packaging (titre + thumbnail)",
+      "items": [
+        {
+          "type": "steps",
+          "title": "Process de packaging avant d'écrire le script",
+          "timecode": "00:34:50",
+          "steps": [
+            "Écrire 10 titres potentiels AVANT de tourner — le titre est l'idée.",
+            "Pour chaque titre, esquisser la thumbnail correspondante (1 concept visuel).",
+            "Garder seulement les 2-3 combos titre/thumbnail qui créent une 'curiosity gap' immédiate.",
+            "Tester les combos auprès de 3 personnes hors niche : est-ce qu'ils cliqueraient ?",
+            "Verrouiller le combo gagnant, et écrire le script pour tenir la promesse de ce combo."
+          ]
+        },
+        {
+          "type": "bullet",
+          "text": "Seuil mentionné : si la thumbnail n'est pas lisible en moins de 1 seconde sur mobile, elle est trop chargée.",
+          "timecode": "00:41:30"
+        }
+      ]
+    },
+    {
+      "title": "Hooks",
+      "items": [
+        {
+          "type": "bullet",
+          "text": "Les 15 premières secondes doivent confirmer la promesse du titre, pas la rappeler mot pour mot.",
+          "timecode": "00:52:10"
+        },
+        {
+          "type": "verbatim",
+          "text": "If your first line could be the second line, delete it.",
+          "speaker": "Coach",
+          "timecode": "00:53:44"
+        },
+        {
+          "type": "steps",
+          "title": "Formule de hook donnée pendant l'appel",
+          "steps": [
+            "Phrase 1 : poser l'enjeu concret (ce que le viewer veut/craint).",
+            "Phrase 2 : créer une tension ou un contre-intuitif (\"but everyone does X wrong\").",
+            "Phrase 3 : promettre le payoff précis de la vidéo."
+          ],
+          "timecode": "00:54:20"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    "Mettre en place le process de 10 titres + thumbnails avant chaque tournage (cf. section Packaging).",
+    "Réécrire les hooks des 3 prochaines vidéos avec la formule en 3 phrases.",
+    "Définir la ligne éditoriale de la seconde channel sur le ratio 80/20 validé / expérimental."
+  ]
+}
